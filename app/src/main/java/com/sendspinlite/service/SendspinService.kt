@@ -34,6 +34,7 @@ import com.sendspinlite.client.ClientEvent
 import com.sendspinlite.client.SendspinNativeClient
 import com.sendspinlite.diagnostics.DiagnosticsDelta
 import com.sendspinlite.network.ReconnectPolicy
+import com.sendspinlite.playback.AudioFocusDucker
 import com.sendspinlite.system.AppMemoryPolicy
 import com.sendspinlite.ui.MainActivity
 import com.sendspinlite.ui.PlayerViewModel
@@ -84,6 +85,31 @@ class SendspinService : Service() {
     private var mediaSession: MediaSessionCompat? = null
     private var wakeLock: PowerManager.WakeLock? = null
     private var wifiLock: android.net.wifi.WifiManager.WifiLock? = null
+
+    // Holds audio focus while playing so voice assistants can duck us, when
+    // "Exclusive audio" is on - see AudioFocusDucker
+    private val audioFocusDucker by lazy {
+        AudioFocusDucker(
+            this,
+            onDuck = { percent -> duckAudio(duckPercent = percent) },
+            onUnduck = { unduckAudio() },
+        )
+    }
+
+    // Whether we were playing at the last state update, so flipping the setting
+    // mid-song takes or drops focus straight away rather than at the next update
+    @Volatile
+    private var playingForFocus = false
+
+    private val exclusiveAudioListener =
+        android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+            if (key != AudioFocusDucker.KEY_EXCLUSIVE_AUDIO) return@OnSharedPreferenceChangeListener
+            if (AudioFocusDucker.isEnabled(this) && playingForFocus) {
+                audioFocusDucker.request()
+            } else {
+                audioFocusDucker.abandon()
+            }
+        }
 
     private val _uiState = MutableStateFlow(PlayerViewModel.UiState())
     val uiState: StateFlow<PlayerViewModel.UiState> = _uiState
@@ -248,6 +274,9 @@ class SendspinService : Service() {
         super.onCreate()
         Log.i(tag, "Service created")
 
+        getSharedPreferences("SendspinPlayerPrefs", Context.MODE_PRIVATE)
+            .registerOnSharedPreferenceChangeListener(exclusiveAudioListener)
+
         // Initialize low-memory detection now that context is ready
         isTV = checkIsTV()
         isLowMemoryDevice = AppMemoryPolicy.isLeanDevice(this)
@@ -348,20 +377,9 @@ class SendspinService : Service() {
                             }
                         }
 
-                        val shouldHoldWifiLock = state.connected && state.playbackState == "playing"
-                        wifiLock?.let { lock ->
-                            if (shouldHoldWifiLock) {
-                                if (!lock.isHeld) {
-                                    lock.acquire()
-                                    Log.i(tag, "WifiLock acquired dynamically (playing)")
-                                }
-                            } else {
-                                if (lock.isHeld) {
-                                    lock.release()
-                                    Log.i(tag, "WifiLock released dynamically (not playing)")
-                                }
-                            }
-                        }
+                        // Same trigger as the wake lock: only while actually playing
+                        updateWifiLock(playing = shouldHoldWakeLock)
+                        updateAudioFocus(playing = shouldHoldWakeLock)
 
                         if (ReconnectPolicy.shouldAutoReconnect(state.status) && reconnectJob == null) {
                             Log.i(tag, "Connection lost (${state.status}), starting auto-reconnect")
@@ -375,6 +393,26 @@ class SendspinService : Service() {
             auxiliaryStarted = true
             updateMediaSessionStateOnMain()
             updateNotification()
+        }
+    }
+
+    private fun updateWifiLock(playing: Boolean) {
+        val lock = wifiLock ?: return
+        if (playing && !lock.isHeld) {
+            lock.acquire()
+            Log.i(tag, "WifiLock acquired dynamically (playing)")
+        } else if (!playing && lock.isHeld) {
+            lock.release()
+            Log.i(tag, "WifiLock released dynamically (not playing)")
+        }
+    }
+
+    private fun updateAudioFocus(playing: Boolean) {
+        playingForFocus = playing
+        if (playing && AudioFocusDucker.isEnabled(this)) {
+            audioFocusDucker.request()
+        } else {
+            audioFocusDucker.abandon()
         }
     }
 
@@ -493,6 +531,8 @@ class SendspinService : Service() {
 
     override fun onDestroy() {
         Log.i(tag, "Service destroyed")
+        getSharedPreferences("SendspinPlayerPrefs", Context.MODE_PRIVATE)
+            .unregisterOnSharedPreferenceChangeListener(exclusiveAudioListener)
         disconnect()
 
         mediaSession?.release()
@@ -528,6 +568,8 @@ class SendspinService : Service() {
             }
         }
         wifiLock = null
+
+        audioFocusDucker.abandon()
 
         duckRampJob?.cancel()
         duckRampJob = null

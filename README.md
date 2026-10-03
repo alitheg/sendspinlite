@@ -51,6 +51,7 @@ Those descriptions predate the native client. The current integration uses playb
 - App volume and temporary ducking through `AudioTrack` gain
 - Coroutine-driven volume ramps
 - Broadcast intents for external apps to duck, restore, toggle, or set app volume
+- Exclusive Audio (Settings, off by default): takes audio focus while playing, so voice assistants duck playback without sending intents. Playback drops to 20% for a may-duck request and 10% for an exclusive one, then ramps back up. Other apps that respect audio focus pause when SendSpin starts
 - Ducking leaves system volume and protocol player volume unchanged
 
 ### Crash and ANR reporting
