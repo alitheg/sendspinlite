@@ -9,6 +9,7 @@
     <ID>CyclomaticComplexMethod:PcmAudioOutput.kt$PcmAudioOutput$fun start( sampleRate: Int, channels: Int, bitDepth: Int, )</ID>
     <ID>CyclomaticComplexMethod:PcmAudioOutput.kt$PcmAudioOutput$fun writePcm( buffer: ByteBuffer, length: Int, timeoutMs: Int, ): Int</ID>
     <ID>CyclomaticComplexMethod:PcmAudioOutput.kt$PcmAudioOutput$fun writePcm(pcm: ByteArray): Boolean</ID>
+    <ID>CyclomaticComplexMethod:SendspinService.kt$SendspinService$override fun onStartCommand( intent: Intent?, flags: Int, startId: Int, ): Int</ID>
     <ID>CyclomaticComplexMethod:SendspinService.kt$SendspinService$private fun createNotification(): Notification</ID>
     <ID>CyclomaticComplexMethod:SendspinService.kt$SendspinService$private fun ensureAuxiliaryStartedOnMain()</ID>
     <ID>FunctionNaming:MainActivity.kt$@Composable fun SyncInfoRow( label: String, value: String, color: androidx.compose.ui.graphics.Color = MaterialTheme.colors.onSurface, )</ID>
@@ -31,6 +32,7 @@
     <ID>LongMethod:PcmAudioOutput.kt$PcmAudioOutput$fun writePcm(pcm: ByteArray): Boolean</ID>
     <ID>LongMethod:SendspinAudioWarmup.kt$SendspinAudioWarmup$suspend fun runIfNeeded( context: Context, output: PcmAudioOutput, tag: String, )</ID>
     <ID>LongMethod:SendspinNativeClient.kt$SendspinNativeClient$private fun publishDiagnostics(snapshot: DiagnosticsSnapshot)</ID>
+    <ID>LongMethod:SendspinService.kt$SendspinService$override fun onStartCommand( intent: Intent?, flags: Int, startId: Int, ): Int</ID>
     <ID>LongMethod:SendspinService.kt$SendspinService$private fun createNotification(): Notification</ID>
     <ID>LongMethod:SendspinService.kt$SendspinService$private fun mirrorFullUiState( previous: PlayerViewModel.UiState, diag: ClientDiagnostics, ): PlayerViewModel.UiState</ID>
     <ID>LongParameterList:DiagnosticsDelta.kt$DiagnosticsDelta$( current: ClientDiagnostics, status: String, connected: Boolean, timeSynced: Boolean, outputStarted: Boolean, outputQueueMs: Long, queuedChunks: Int, latencyMs: Double, connectionType: String, networkQuality: String, stability: String, staticDelayMs: Long, trackProgress: Long?, trackDuration: Long?, )</ID>
@@ -122,12 +124,18 @@
     <ID>MagicNumber:SendspinNativeClient.kt$SendspinNativeClient$10000L</ID>
     <ID>MagicNumber:SendspinNativeClient.kt$SendspinNativeClient$1000L</ID>
     <ID>MagicNumber:SendspinNativeClient.kt$SendspinNativeClient$100L</ID>
+    <ID>MagicNumber:SendspinNativeClient.kt$SendspinNativeClient$5000</ID>
     <ID>MagicNumber:SendspinNativeClient.kt$SendspinNativeClient$5000L</ID>
+    <ID>MagicNumber:SendspinService.kt$SendspinService$100.0f</ID>
     <ID>MagicNumber:SendspinService.kt$SendspinService$100</ID>
     <ID>MagicNumber:SendspinService.kt$SendspinService$1000</ID>
     <ID>MagicNumber:SendspinService.kt$SendspinService$1000L</ID>
+    <ID>MagicNumber:SendspinService.kt$SendspinService$200L</ID>
+    <ID>MagicNumber:SendspinService.kt$SendspinService$20</ID>
+    <ID>MagicNumber:SendspinService.kt$SendspinService$20L</ID>
     <ID>MagicNumber:SendspinService.kt$SendspinService$2_000_000_000L</ID>
     <ID>MagicNumber:SendspinService.kt$SendspinService$400</ID>
+    <ID>MagicNumber:SendspinService.kt$SendspinService$400L</ID>
     <ID>MagicNumber:SendspinService.kt$SendspinService$5</ID>
     <ID>MagicNumber:SendspinService.kt$SendspinService$5000</ID>
     <ID>MagicNumber:SendspinService.kt$SendspinService$5000L</ID>
@@ -205,6 +213,7 @@
     <ID>TooGenericExceptionCaught:PlayerViewModel.kt$PlayerViewModel$e: Exception</ID>
     <ID>TooGenericExceptionCaught:PortChecker.kt$PortChecker$e: Exception</ID>
     <ID>TooGenericExceptionCaught:SendspinAudioWarmup.kt$SendspinAudioWarmup$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:SendspinIntentReceiver.kt$SendspinIntentReceiver$e: Exception</ID>
     <ID>TooGenericExceptionCaught:SendspinNativeClient.kt$SendspinNativeClient$e: Exception</ID>
     <ID>TooGenericExceptionCaught:SendspinService.kt$SendspinService$e: Exception</ID>
     <ID>TooGenericExceptionCaught:SendspinSystemUtils.kt$SendspinSystemUtils$e: Exception</ID>
